@@ -1,0 +1,11 @@
+{
+ "project": "EXAMPLE-VILLAS",
+ "date": "2026-06-30",
+ "questions": [
+  {"key": "act:VB-20", "activity": "VB-20", "a_finish": "2026-06-14"},
+  {"key": "line:site-report-checked:p1 l5", "activity": "VB-30", "a_id": "VB-30", "a_start": "2026-06-15", "a_finish": "2026-06-22"},
+  {"key": "act:VC-30", "activity": "VC-30", "a_none": "x"},
+  {"key": "line:subcontractor-return:6", "activity": "", "a_id": "VB-40"}
+ ],
+ "hours": []
+}

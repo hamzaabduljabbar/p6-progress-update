@@ -1,0 +1,9 @@
+out/
+dist/
+tests/c*/
+tests/dbg*/
+tests/real/
+p6-test/
+demo-dashboard/
+__pycache__/
+*.pyc

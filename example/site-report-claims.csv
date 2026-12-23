@@ -1,0 +1,5 @@
+ref,quote,work,area,id,kind,start,finish,pct,days_left
+p1 l3,excavation started on 5 June 2026 and was completed on 14 June 2026,Excavation,Villa C,,done,2026-06-05,2026-06-14,,
+p1 l4,"foundations started on 15 June 2026 and are 80% complete, with 4 days left",Foundations,Villa C,,progress,2026-06-15,,80,4
+p1 l5,the ground floor slab is essentially complete,Ground floor slab,Villa B,,unclear,,,,
+p1 l6,ground floor slab will start in July,Ground floor slab,Villa C,,planned,,,,

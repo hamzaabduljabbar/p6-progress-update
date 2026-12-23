@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress update</title>
+<style>
+:root{--ink:#17181c;--mut:#626a66;--line:#e6e9e7;--bg:#f5f6f5;--lime:#e4f87a;--soft:#f4fbd3;--red:#a3281c}
+*{box-sizing:border-box;margin:0}
+body{font:400 15px/1.5 Figtree,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;text-align:left}a{color:inherit}
+:focus-visible{outline:2px solid #5f7f12;outline-offset:2px}
+svg.i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav{background:#fff;border-right:1px solid var(--line);padding:24px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:3px}
+.proj{padding:0 12px 22px}.proj b{display:block;font-weight:600;font-size:17px;overflow-wrap:anywhere;line-height:1.3}.proj span{color:var(--mut);font-size:13.5px}
+nav button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;width:100%;color:#3e4541}
+nav button:hover{background:var(--bg)}nav button[aria-current=true]{background:var(--ink);color:#fff}
+nav em{margin-left:auto;font-style:normal;font-size:13px;background:var(--lime);color:var(--ink);border-radius:7px;padding:0 7px}
+main{padding:36px 44px 60px;max-width:1220px;width:100%;min-width:0}
+h1{font-weight:600;font-size:28px;letter-spacing:-.02em;line-height:1.2}h2{font-weight:600;font-size:17px}
+.sub{color:var(--mut);margin-top:4px;max-width:70ch}
+.head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:26px}
+.btn{background:var(--ink);color:#fff;border-radius:10px;padding:11px 18px;display:inline-flex;gap:9px;align-items:center;white-space:nowrap;text-decoration:none}
+.btn:hover{background:#33353b}.btn.o{background:#fff;color:var(--ink);border:1px solid #d3d8d5}.btn.o:hover{background:var(--bg)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px}
+.next{background:var(--lime);border-radius:16px;padding:26px 28px;display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:14px}
+.next h2{font-size:22px;letter-spacing:-.015em}.next p{margin-top:3px;max-width:62ch}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.nums button{padding:20px 22px}.nums button:hover{border-color:#aeb6b1}.nums b{display:block;font-weight:600;font-size:34px;letter-spacing:-.03em;line-height:1.2}
+.nums strong{font-weight:500}.nums span{display:block;color:var(--mut);font-size:14px}
+.pad{padding:22px 24px}.pad>.row{margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row h2{margin-right:auto}
+.f{background:#fff;border:1px solid #d3d8d5;border-radius:10px;height:42px;padding:0 12px;min-width:0}
+.area{display:grid;grid-template-columns:200px minmax(0,1fr) 128px;gap:18px;align-items:center;width:100%;padding:9px 8px;border-radius:9px}
+.area:hover{background:var(--bg)}.area span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.area span:last-child{color:var(--mut);font-size:14px;text-align:right}
+.track{height:10px;border-radius:5px;background:#e6e9e7;display:flex;gap:2px;overflow:hidden}.track i{background:var(--ink)}
+.notes li{padding:9px 0;border-top:1px solid var(--line)}.notes{padding:0;list-style:none}
+.tag{border-radius:7px;padding:2px 9px;font-size:13px;white-space:nowrap;display:inline-block;background:#eceeed;color:#454c48}
+.tag.ask{background:#17181c;color:#fff}.tag.up{background:#e4f5d4;color:#2c5a10}.tag.hr{background:#fde8d2;color:#7a3d07}.tag.day{background:#fbe3df;color:#8a2015}
+/* questions */
+.split{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;align-items:start}
+.list{max-height:calc(100vh - 170px);overflow:auto;padding:8px;position:sticky;top:20px}
+.list h3{font-weight:500;font-size:13px;color:var(--mut);padding:10px 10px 6px}
+.list button{width:100%;display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:9px;padding:10px;border-radius:10px;align-items:start}
+.list button:hover{background:var(--bg)}.list button[aria-current=true]{background:#eceeed}
+.list b{font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.list small{color:var(--mut);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:16px;height:16px;border-radius:50%;border:1.6px solid #a9b1ac;margin-top:3px}.dot.y{background:#5b8c1f;border-color:#5b8c1f;position:relative}.dot.y::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:7px;border:solid #fff;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
+.q{padding:30px 34px}.q h1{font-size:24px;margin:10px 0 2px;overflow-wrap:anywhere}.q h2{margin:26px 0 10px}
+.said{background:var(--bg);border-radius:12px;padding:14px 18px;margin-top:20px;overflow-wrap:anywhere}.said small{color:var(--mut);display:block;font-size:13.5px}
+.opts{display:grid;gap:7px}.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{border:1px solid #d3d8d5;border-radius:11px;padding:12px 15px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.opt:hover{border-color:#7d8580}.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--soft)}
+.opt small{color:var(--mut);display:block;font-size:13.5px}.opt span{min-width:0}.opt em{font-style:normal;color:var(--mut);font-size:13.5px;white-space:nowrap}
+.fields{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.fields label{font-size:13.5px;color:var(--mut);display:grid;gap:4px}.fields .f{color:var(--ink);font-size:15px;width:168px}
+.err{color:var(--red);font-size:14px;min-height:21px;margin-top:12px}
+.foot{position:sticky;bottom:0;background:#fff;display:flex;gap:10px;margin:14px -34px -30px;padding:16px 34px;border-radius:0 0 16px 16px;border-top:1px solid var(--line)}.foot .btn:last-child{margin-left:auto}
+.lnk{text-decoration:underline;text-underline-offset:3px;color:#3e4541;padding:6px 0}
+/* activities */
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.bar input{flex:1 1 220px}
+.chip{border:1px solid #d3d8d5;background:#fff;border-radius:10px;height:42px;padding:0 14px}.chip:hover{border-color:#7d8580}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.chip small{opacity:.7;margin-left:5px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th{font-weight:500;font-size:13.5px;color:var(--mut);text-align:left;padding:13px 18px;white-space:nowrap}
+td{padding:13px 18px;border-top:1px solid var(--line)}tbody tr{cursor:pointer}tbody tr:hover,tbody tr:focus{background:#fafbfa}td small{display:block;color:var(--mut);font-size:13.5px}s{text-decoration:none;color:var(--mut)}.nw{white-space:nowrap}
+.empty{padding:46px;text-align:center;color:var(--mut)}
+#shade{position:fixed;inset:0;background:#17181c33;display:none}#panel{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);background:#fff;padding:26px 28px;overflow:auto;display:none;box-shadow:-20px 0 50px #0002}
+.on #shade,.on #panel{display:block}#panel h1{font-size:21px;margin-top:12px}#panel h2{font-size:15px;margin:26px 0 6px}
+.kv{display:grid;grid-template-columns:128px minmax(0,1fr);gap:9px 14px}.kv span{color:var(--mut)}.kv b{font-weight:600}
+.res{border-top:1px solid var(--line);padding:11px 0}.res .f{width:150px;height:38px;margin-top:7px}.res small{color:var(--mut);display:block}
+.res small.err{color:var(--red)}
+.x{float:right;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:20px}.x:hover{background:var(--bg)}
+ol{list-style:none;padding:0;counter-reset:n}ol li{counter-increment:n;padding:19px 24px 19px 70px;position:relative;border-top:1px solid var(--line)}ol li:first-child{border:0}
+ol li::before{content:counter(n);position:absolute;left:24px;top:17px;width:29px;height:29px;border-radius:9px;background:var(--lime);display:grid;place-items:center;font-weight:600;font-size:14px}ol b{font-weight:600}
+@media(max-width:1040px){.split{grid-template-columns:minmax(0,1fr)}.list{position:static;max-height:250px}}
+@media(max-width:820px){body{display:block;padding-bottom:74px}nav{position:fixed;inset:auto 0 0;height:auto;z-index:3;flex-direction:row;border-top:1px solid var(--line);padding:8px}nav .proj{display:none}nav button{flex-direction:column;gap:2px;font-size:12.5px;padding:7px 2px;position:relative}nav em{position:absolute;right:14%;top:2px}main{padding:22px 16px}.head,.next{flex-direction:column;align-items:flex-start}.nums{gap:8px}.nums button{padding:14px}.nums b{font-size:26px}.nums span{display:none}.area{grid-template-columns:104px minmax(0,1fr) 62px;gap:10px}.area u{display:none}.q{padding:22px 18px}.foot{bottom:66px;margin:14px -18px -22px;padding:14px 18px}.opts.three{grid-template-columns:minmax(0,1fr)}#panel{z-index:4}.hide{display:none}}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="Sections"></nav>
+<main id="main"></main>
+<div id="shade"></div><aside id="panel" role="dialog" aria-label="Activity details" tabindex="-1"></aside>
+<datalist id="codes"></datalist>
+<script>
+"use strict";
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const P={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',ask:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 17h.01"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>',down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'};
+const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const MON="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const day=s=>s?`${+s.slice(8,10)} ${MON[+s.slice(5,7)-1]} ${s.slice(0,4)}`:"";
+const num=v=>v==null?"":(+v).toLocaleString("en-US",{maximumFractionDigits:2});
+const many=(n,w)=>`${num(n)} ${w}${n===1?"":"s"}`;
+const ST={TK_NotStart:"Not started",TK_Active:"In progress",TK_Complete:"Finished"};
+const FN={as:"actual start",af:"actual finish",pct:"% complete",rem:"days left",ef:"expected finish"};
+const plain=s=>esc(String(s??"").replace(/(^|disagree: )(as|af|pct|rem|ef): /g,(_,a,f)=>a+FN[f]+", ").replace(/\b(as|af) (?=\d{4}-)/g,(_,f)=>FN[f]+" ").replace(/\b(\d{4}-\d\d-\d\d)\b/g,day));
+const place=c=>(D.acts[c]?.path||[]).join(" › ");
+const F=["a_id","a_start","a_finish","a_pct","a_days","a_none"];
+
+/* ---- answers: drafts live in this browser until they are saved to answers.json ---- */
+const KEY="progress-update|"+D.project+"|"+D.date, Q=Object.fromEntries(D.questions.map(q=>[q.key,q])), H=Object.fromEntries(D.hours.map(h=>[h.key,h]));
+const codeCI=Object.fromEntries(D.codes.map(([c])=>[c.toLowerCase(),c]));
+let W={q:{},h:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.q&&s.h)W=s}catch(e){}
+const same=(a,b)=>F.every(f=>(a?.[f]??"")===(b?.[f]??""));
+for(const k in W.q)if(!Q[k]||same(W.q[k],D.carried.questions[k]))delete W.q[k];
+for(const k in W.h)if(!H[k]||+W.h[k]===D.carried.hours[k])delete W.h[k];
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(W))}catch(e){}};
+const known=q=>{const a=D.acts[q.code]||{};return{as:a.new?.as||a.as,pct:a.new?.pct||a.pct}};
+function problem(q){ // null = complete, "" = not started, text = what's missing or wrong
+  const w=W.q[q.key];if(!w)return"";
+  if(w.again)return"Your last answer didn't settle this. Please change it.";
+  if(w.a_none)return null;
+  const line=q.key.startsWith("line:"),v=f=>w[f]!=null&&w[f]!=="";
+  if(line&&!v("a_id"))return"Pick the activity this line belongs to.";
+  if(v("a_id")&&!codeCI[w.a_id.trim().toLowerCase()])return"That activity ID isn't in the schedule.";
+  for(const f of["a_start","a_finish"])if(v(f)&&w[f]>D.date)return"An actual date can't be after the data date, "+day(D.date)+".";
+  if(v("a_pct")&&!(+w.a_pct>=0&&+w.a_pct<=100))return"% complete must be between 0 and 100.";
+  if(v("a_days")&&!(+w.a_days>=0))return"Days left can't be negative.";
+  const k=line?{}:known(q);
+  if(v("a_finish")&&(w.a_start||k.as)&&w.a_finish<(w.a_start||k.as))return"The finish is before the start, "+day(w.a_start||k.as)+".";
+  if(line)return q.status&&!["a_start","a_finish","a_pct","a_days"].some(v)?"Give its status: a date, a % or days left.":null;
+  if(w.mode==="done"){if(!v("a_finish"))return"Give the actual finish.";if(!v("a_start")&&!k.as)return"Give the actual start."}
+  else if(w.mode==="open"){if(!v("a_start")&&!k.as)return"Give the actual start.";if(!v("a_pct")&&!k.pct)return"Give the % complete.";if(!v("a_days"))return"Give the working days left.";if(+w.a_pct===100)return"100% means finished: choose Finished and give the date."}
+  else return"";
+  return null}
+const hourBad=(h,v)=>v===""||!(+v>=0&&+v<1e9)?"Give a number.":+v<h.last_actual-.01?`Less than last update's ${num(h.last_actual)}. Give the total to date.`:null;
+const readyQ=()=>D.questions.filter(q=>problem(q)===null), readyH=()=>Object.keys(W.h).filter(k=>!hourBad(H[k],W.h[k]));
+const doneBefore=Object.keys(D.carried.questions).filter(k=>!Q[k]).length;
+
+function save(){
+  const qs={...D.carried.questions},hs={...D.carried.hours};
+  for(const q of readyQ()){const w=W.q[q.key],o={};if(w.a_none)o.a_none="x";else for(const f of F)if(w[f]!=null&&w[f]!=="")o[f]=f==="a_id"?codeCI[w[f].trim().toLowerCase()]:String(w[f]);qs[q.key]=o}
+  for(const k of readyH())hs[k]=+W.h[k];
+  const out={project:D.project,date:D.date,
+    questions:Object.entries(qs).map(([key,a])=>({key,n:D.questions.findIndex(q=>q.key===key)+1||key,activity:Q[key]?.code||"",...a})),
+    hours:Object.entries(hs).map(([key,v])=>({key,activity:H[key]?.code||"",resource:H[key]?.resource||"",last_actual:H[key]?.last_actual||0,a_actual:v}))};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));a.download="answers.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  saved=true;go("home")}
+
+
+/* ---- one row per activity: everything the tool knows about it ---- */
+const by=(L,f)=>L.reduce((o,x)=>((o[f(x)]??=[]).push(x),o),Object.create(null));
+const PB=by(D.problems,e=>e.code),MB=by(D.matches,m=>m.matched),HB=by(D.hours,h=>h.code),QB=by(D.questions.filter(q=>q.key.startsWith("act:")),q=>q.code);
+const due=new Set(D.groups.due);
+const needH=c=>(HB[c]||[]).some(h=>h.need&&(W.h[h.key]==null||hourBad(h,W.h[h.key])));
+const A=Object.entries(D.acts).map(([c,a])=>({c,a})).filter(({c,a})=>a.new||QB[c]||due.has(c)||PB[c]||MB[c]);
+const tagOf=c=>QB[c]&&problem(QB[c][0])!==null?["ask","Needs an answer"]:needH(c)?["hr","Needs hours"]:D.acts[c].new?["up","Updated"]:due.has(c)?["","Not reported"]:QB[c]?["up","Answered"]:["","No change"];
+const FIL=[["all","All",()=>true],["new","Updated",x=>!!x.a.new],["ask","Has a question",x=>!!QB[x.c]&&problem(QB[x.c][0])!==null],["hr","Needs hours",x=>needH(x.c)],["due","Not reported",x=>due.has(x.c)],["chk","Worth checking",x=>(PB[x.c]||[]).some(e=>e.severity==="WARN")]];
+const rank=x=>QB[x.c]?0:needH(x.c)?1:x.a.new?2:due.has(x.c)?3:4;A.sort((x,y)=>rank(x)-rank(y));
+const left=()=>D.questions.filter(q=>problem(q)!==null);
+const name=q=>q.line?q.line.name:D.acts[q.code]?.name||q.code;
+const short=c=>{const p=D.acts[c]?.path||[];return p.slice(-2).join(" › ")};
+const sub=q=>q.line?`${q.line.source}, row ${q.line.row}`:`${q.code} · ${short(q.code)}`;
+
+let view="home",cur=D.questions[0]?.key,fil="all",find="",area="",level=D.level,lim=60,saved=false;
+function go(v){view=v;lim=60;draw();window.scrollTo(0,0)}
+const NAV=[["home","Home","home"],["ask","Questions","ask"],["acts","Activities","list"],["how","Import into P6","down"]];
+const drafts=()=>readyQ().length+readyH().length;
+function chrome(){
+  const n=left().length;
+  $("#nav").innerHTML=`<div class="proj"><b>${esc(D.project)}</b><span>Update to ${day(D.date)}</span></div>`+NAV.map(v=>`<button data-v="${v[0]}" aria-current="${v[0]===view}">${I(v[2])}${v[1]}${v[0]==="ask"&&n?`<em>${n}</em>`:""}</button>`).join("")}
+function draw(){$("#main").innerHTML={home,ask,acts,how}[view]();chrome()}
+const saveBtn=()=>drafts()?`<button class="btn" data-save>${I("down")}Save ${many(drafts(),"answer")}</button>`:"";
+
+/* ---- home: what happened, what to do next ---- */
+function home(){
+  const L=left(),n=L.length,top=Math.max(0,...L.map(q=>q.impact||0)),up=A.filter(x=>x.a.new).length,hr=A.filter(x=>needH(x.c)).length,d=drafts();
+  const N=saved&&d?["Answers saved","The file answers.json is in your Downloads folder. Give it to Claude and say “run the update again with my answers”.",""]
+   :!n&&d?["All questions answered","Save your answers, then give the file to Claude to make the new P6 file.",saveBtn()]
+   :n?[`${many(n,"question")} need${n===1?"s":""} your answer`,(top?`The biggest one could move the project finish by ${many(top,"working day")}. `:"")+"Anything you skip stays as it was last month.",`<button class="btn" data-v="ask">${d?"Continue":"Start"}</button>`]
+   :hr?[`${many(hr,"activitie").replace(/ie$/,"y")} need${hr===1?"s":""} hours`,"The site report gave no hours and P6 has no rule to work them out.",`<button class="btn" data-fil="hr">Show them</button>`]
+   :["Ready for P6","Every question is settled. Import the file and schedule.",`<button class="btn" data-v="how">Import into P6</button>`];
+  const loose=D.problems.filter(e=>!D.acts[e.code]);
+  return`<div class="head"><div><h1>Progress update</h1><p class="sub">${esc(D.project)}, ${D.last?day(D.last)+" to ":""}${day(D.date)}. ${many(D.matches.length,"report line")} read.</p></div>${n?saveBtn():""}</div>
+  <section class="next"><div><h2>${N[0]}</h2><p>${N[1]}</p></div>${N[2]}</section>
+  <div class="nums"><button class="card" data-fil="new"><b>${num(up)}</b><strong>Updated</strong><span>Already in the P6 file</span></button>
+  <button class="card" data-v="ask"><b>${num(n)}</b><strong>Need your answer</strong><span>Not in the P6 file until you do</span></button>
+  <button class="card" data-fil="due"><b>${num(due.size)}</b><strong>Not reported</strong><span>Due to start, nobody mentioned them</span></button></div>
+  ${areas()}${loose.length?`<section class="card pad" style="margin-top:14px"><h2>Notes about the reports</h2><ul class="notes">${loose.slice(0,20).map(e=>`<li>${plain(e.message)} <span class="sub">${esc(e.source)}</span></li>`).join("")}</ul></section>`:""}`}
+const areaOf=c=>D.acts[c].path[D.levels[level].level-1]||"No area at this level";
+function areas(){
+  if(!D.levels.length)return"";
+  const G={};for(const x of A){const t=x.a.new||due.has(x.c)||QB[x.c];if(!t)continue;const g=G[areaOf(x.c)]??={u:0,t:0};g.t++;if(x.a.new)g.u++}
+  const R=Object.entries(G).sort((x,y)=>y[1].t-x[1].t),S=R.slice(0,8);
+  return`<section class="card pad"><div class="row"><h2>Updated by area</h2><select class="f" id="lv" aria-label="Area level">${D.levels.map((l,i)=>`<option value="${i}"${i===level?" selected":""}>WBS level ${l.level} (${l.areas} areas)</option>`).join("")}</select></div>
+  ${S.map(([a,g])=>`<button class="area" data-area="${esc(a)}" title="${esc(a)}"><span>${esc(a)}</span><span class="track"><i style="width:${g.u/g.t*100}%"></i></span><span>${g.u} of ${g.t}<u style="text-decoration:none"> updated</u></span></button>`).join("")}
+  ${R.length>8?`<p class="sub" style="padding:8px 8px 0">Showing the 8 largest of ${R.length}. Use Activities to see the rest.</p>`:""}</section>`}
+
+/* ---- questions: one at a time ---- */
+function ask(){
+  if(!D.questions.length)return`<div class="head"><h1>Questions</h1></div><div class="card empty">No questions this month. The P6 file is ready.</div>`;
+  const big=D.questions.filter(q=>q.impact),rest=D.questions.filter(q=>!q.impact);
+  const item=q=>`<button data-cur="${esc(q.key)}" aria-current="${q.key===cur}"><i class="dot${problem(q)===null?" y":""}"></i><span><b>${esc(name(q))}</b><small>${esc(sub(q))}</small></span>${q.impact?`<span class="tag day">${num(q.impact)} d</span>`:""}</button>`;
+  return`<div class="head"><div><h1>Questions</h1><p class="sub">${D.questions.length-left().length} of ${D.questions.length} answered. The ones that could delay the project most come first.</p></div><div id="sv">${saveBtn()}</div></div>
+  <div class="split"><div class="card list" id="list">${big.length?`<h3>Could move the finish</h3>${big.map(item).join("")}`:""}${rest.length?`<h3>${big.length?"Less urgent":"All questions"}</h3>${rest.map(item).join("")}`:""}</div><section class="card q" id="q">${one(Q[cur])}</section></div>`}
+function said(l){return[l.as&&`started ${day(l.as)}`,l.af&&`finished ${day(l.af)}`,l.pct!=null&&`${num(l.pct)}% done`,l.rem!=null&&`${num(l.rem)} days left`].filter(Boolean).join(", ")}
+function one(q){
+  const w=W.q[q.key]||{},p=problem(q),l=q.line,a=D.acts[q.code],i=D.questions.indexOf(q);
+  const o=(m,t,s)=>`<button class="opt" data-mode="${m}" aria-pressed="${m==="none"?!!w.a_none:w.mode===m&&!w.a_none}"><span>${t}<small>${s}</small></span></button>`;
+  const inp=(f,t,ty,x="")=>`<label>${t}<input class="f" data-f="${f}" type="${ty}" value="${esc(w[f]??"")}" ${ty==="date"?`max="${D.date}"`:'min="0" step="any"'} ${x}></label>`,kn=l?{}:known(q);
+  const start=inp("a_start",kn.as?`Actual start (${day(kn.as)})`:"Actual start","date"),fin=inp("a_finish","Actual finish","date"),pct=inp("a_pct",kn.pct?`% complete (${num(kn.pct)}%)`:"% complete","number",'max="100"'),days=inp("a_days","Working days left","number");
+  let body;
+  if(l){
+    const other=w.other||w.a_id&&!q.cands.some(c=>c[0]===w.a_id)||!q.cands.length,all=w.more||q.cands.length<=6,C=all?q.cands:q.cands.slice(0,6);
+    body=`<div class="said"><small>The site report says</small>${l.quote?`“${esc(l.quote)}”`:`${esc(l.name)}${l.area?`, ${esc(l.area)}`:""}${said(l)?": "+said(l):""}`}</div>
+    <h2>${q.cands.length===1?"Is it this activity?":q.cands.length?"Which activity is it?":"Which activity is it? Nothing in the schedule matches."}</h2><div class="opts">
+    ${C.map(([c,v,pl])=>`<button class="opt" data-pick="${esc(c)}" aria-pressed="${w.a_id===c}"><span>${esc(pl||D.acts[c]?.name||c)}<small>${esc(c)} · ${esc(D.acts[c]?.name||"")}</small></span>${v?`<em>finish could move ${num(v)} d</em>`:""}</button>`).join("")}
+    ${all?"":`<button class="lnk" data-set="more">Show ${q.cands.length-6} more</button>`}
+    ${other?`<div class="fields" style="margin-top:4px"><label>Activity ID<input class="f" data-f="a_id" list="codes" value="${esc(w.a_id??"")}"></label></div>`:`<button class="lnk" data-set="other">It's a different activity</button>`}
+    ${o("none","Ignore this line","Nothing to record")}</div>
+    ${w.a_id&&!w.a_none?q.status||w.edit||w.a_start||w.a_finish||w.a_pct||w.a_days?`<h2>${q.status?"What's its status?":"Correct the report"}</h2><div class="fields" style="margin-top:0">${start}${fin}${pct}${days}</div>`:`<p style="margin-top:14px">We'll use what the report says. <button class="lnk" data-set="edit">Change it</button></p>`:""}`;
+  }else{
+    const pre=`${q.code} '${a?.name}': `,t=q.text.startsWith(pre)?q.text.slice(pre.length):q.text;
+    body=`<div class="said">${plain(t[0].toUpperCase()+t.slice(1))}</div><h2>What's its status?</h2><div class="opts three">${o("done","Finished","Give the finish date")}${o("open","In progress","Give % and days left")}${o("none","Nothing to record","Leave it as it was")}</div>
+    ${!w.a_none&&w.mode==="done"?`<div class="fields">${start}${fin}</div>`:!w.a_none&&w.mode==="open"?`<div class="fields">${start}${pct}${days}</div>`:""}`}
+  return`<span class="tag${q.impact?" day":""}">${q.impact==null?"Effect on finish unknown":q.impact?`Finish could move ${many(q.impact,"working day")}`:"Not likely to move the finish"}</span>
+  <h1>${esc(name(q))}</h1><p class="sub">${l?esc(sub(q)):`${esc(q.code)} · ${esc(place(q.code))}<br>Last update: ${ST[a.status].toLowerCase()}${a.as?`, started ${day(a.as)}`:a.es?`, due to start ${day(a.es)}`:""}${a.status==="TK_Active"?`, ${num(a.pct)}% done`:""}`}</p>
+  ${body}<div class="err" role="status">${p?esc(p):""}</div>
+  <div class="foot"><button class="btn o" data-step="-1"${i?"":" disabled style='visibility:hidden'"}>Back</button><button class="btn${p===null?"":" o"}" data-step="1">${p===null?(left().length?"Next question":"Done"):"Skip for now"}</button></div>`}
+function step(d){
+  const i=D.questions.findIndex(q=>q.key===cur);
+  if(d<0)cur=D.questions[Math.max(0,i-1)].key;
+  else{const n=D.questions.length,k=[...Array(n).keys()].map(j=>D.questions[(i+1+j)%n]).find(q=>q.key!==cur&&problem(q)!==null);if(!k)return go("home");cur=k.key}
+  redo();$(`#list [aria-current=true]`)?.scrollIntoView({block:"nearest"})}
+function redo(){const t=$("#list")?.scrollTop;draw();if($("#list"))$("#list").scrollTop=t}
+function touched(){saved=false;if(W.q[cur]){delete W.q[cur].again;if(!F.concat("mode","other","edit","more").some(f=>W.q[cur][f]))delete W.q[cur]}keep();redo()}
+
+/* ---- activities: one list, details on click ---- */
+const ch=(o,n)=>n==null||n===""||o===n?esc(o||"–"):`<s>${esc(o||"–")} →</s> <b>${esc(n)}</b>`;
+function rows(){
+  const t=find.trim().toLowerCase(),f=FIL.find(x=>x[0]===fil)[2];
+  const R=A.filter(x=>f(x)&&(!area||areaOf(x.c)===area)&&(!t||[x.c,x.a.name,...x.a.path].join(" ").toLowerCase().includes(t)));
+  return R.length?`<div class="scroll"><table><thead><tr><th>Activity</th><th class="hide">Area</th><th>Status in P6</th><th class="hide">% complete</th><th></th></tr></thead><tbody>${R.slice(0,lim).map(({c,a})=>{const n=a.new,g=tagOf(c);return`<tr data-act="${esc(c)}" tabindex="0"><td>${esc(a.name)}<small>${esc(c)}</small></td><td class="hide">${esc(short(c))}</td><td>${ch(ST[a.status],n&&ST[n.status])}</td><td class="hide nw">${ch(num(a.pct)+"%",n&&num(n.pct)+"%")}</td><td><span class="tag ${g[0]}">${g[1]}</span></td></tr>`}).join("")}</tbody></table></div>${R.length>lim?`<div style="padding:16px 18px;border-top:1px solid var(--line)"><button class="btn o" data-more>Show more (${R.length-lim} left)</button></div>`:""}`:`<div class="empty">No activities match. Try another filter.</div>`}
+function acts(){
+  const all=D.levels.length?[...new Set(A.map(x=>areaOf(x.c)))].sort((x,y)=>x.localeCompare(y,undefined,{numeric:true})):[];
+  return`<div class="head"><div><h1>Activities</h1><p class="sub">Click one to see what changed, why, and its hours.</p></div>${saveBtn()}</div>
+  <div class="bar"><input class="f" id="find" type="search" placeholder="Search by name, ID or area" aria-label="Search activities" value="${esc(find)}">${all.length?`<select class="f" id="ar" aria-label="Area"><option value="">All areas</option>${all.map(x=>`<option${x===area?" selected":""}>${esc(x)}</option>`).join("")}</select>`:""}</div>
+  <div class="bar">${FIL.map(f=>[f,A.filter(f[2]).length]).filter(([f,n])=>n||f[0]===fil).map(([f,n])=>`<button class="chip" data-f2="${f[0]}" aria-pressed="${fil===f[0]}">${f[1]}<small>${n}</small></button>`).join("")}</div><section class="card" id="rows">${rows()}</section>`}
+let shown=null,back=null;
+function panel(c){
+  shown=c;const a=D.acts[c],n=a.new,g=tagOf(c),kv=(k,o,v)=>`<span>${k}</span><div>${ch(o,v)}</div>`;
+  const why=(PB[c]||[]).filter(e=>e.check!=="not started, was due"),L=[...(MB[c]||[])];
+  $("#panel").innerHTML=`<button class="x" data-x aria-label="Close">×</button><span class="tag ${g[0]}">${g[1]}</span><h1>${esc(a.name)}</h1><p class="sub">${esc(c)} · ${esc(place(c))}</p>
+  ${QB[c]&&problem(QB[c][0])!==null?`<p style="margin-top:16px"><button class="btn" data-q2="${esc(QB[c][0].key)}">Answer the question</button></p>`:""}
+  <h2>${n?"What changes":"In P6 now"}</h2><div class="kv">${kv("Status",ST[a.status],n&&ST[n.status])}${kv("Actual start",day(a.as),n&&day(n.as))}${kv("Actual finish",day(a.af),n&&day(n.af))}${kv("% complete",num(a.pct)+"%",n&&num(n.pct)+"%")}${kv("Days left",num(a.days),n&&n.days!=null?num(n.days):null)}${a.as?"":kv("Due to start",day(a.es))}${a.float!=null?kv("Float",num(a.float)+" days"):""}</div>
+  ${why.length?`<h2>Checks</h2>${why.map(e=>`<div class="res">${esc(e.check[0].toUpperCase()+e.check.slice(1))}<small>${plain(e.message)}</small></div>`).join("")}`:""}
+  ${L.length?`<h2>Where it came from</h2>${L.map(m=>`<div class="res">${esc(m.reported)}${m.area?", "+esc(m.area):""}<small>${esc(m.source)}, row ${esc(m.row)}. ${/^name /.test(m.why)?`Matched by name${m.area?" and area":""}`:m.confidence==="LOW"?"Might be this one":"Matched by "+esc(m.why)}.</small></div>`).join("")}`:n?`<h2>Where it came from</h2><div class="res">${esc(n.src)}</div>`:due.has(c)?`<h2>Where it came from</h2><div class="res">No report mentions it. It stays as it was last month.</div>`:""}
+  ${HB[c]?`<h2>Hours and materials</h2>${HB[c].map(h=>{const v=W.h[h.key];return`<div class="res">${esc(h.resource)}: <b>${num(h.actual)}</b> of ${num(h.planned)} used<small>${h.need?"The report gave no figure. Please type the total used to date.":esc(h.basis[0].toUpperCase()+h.basis.slice(1))+`. Last update: ${num(h.last_actual)}.`}</small><label><small>${h.need?"Total used to date":"Correct the total, if wrong"}</small><input class="f" type="number" min="0" step="any" data-h="${esc(h.key)}" value="${esc(v??"")}"></label><small class="err" style="margin:0">${esc(v!=null?hourBad(h,v)||"":"")}</small></div>`}).join("")}`:""}`;
+  document.body.classList.add("on");$("#panel").scrollTop=0;$("#panel").focus()}
+function shut(){if(!shown)return;const c=shown;shown=null;document.body.classList.remove("on");draw();document.querySelector(`tr[data-act="${CSS.escape(c)}"]`)?.focus({preventScroll:true})}
+
+function how(){
+  return`<div class="head"><div><h1>Import into P6</h1><p class="sub">${left().length?`${many(left().length,"question")} still open. You can import now, but that work stays as it was last month.`:"Every question is settled."}</p></div>${D.xer?`<a class="btn" href="import-into-p6.xer" download>${I("down")}P6 file</a>`:`<a class="btn" href="progress-update.xlsx" download>${I("down")}Excel files</a>`}</div>
+  ${drafts()?`<section class="next"><div><h2>${many(drafts(),"new answer")} not in this file yet</h2><p>Save, then give answers.json to Claude and say “run the update again with my answers”.</p></div>${saveBtn()}</section>`:""}
+  <section class="card"><ol><li>Back up the project in P6.</li><li>${D.xer?"File › Import › Primavera XER. Pick <b>import-into-p6.xer</b> and choose <b>Update Existing Project</b>.":"No single P6 file was possible this time. Open <b>progress-update.xlsx</b> and follow its Read me sheet."}</li><li>Tools › Schedule. Set the data date to <b>${day(D.date)}</b> and click Schedule. P6 works out the new finish date.</li><li>Export the project as XER and ask Claude to check that P6 stored every value.</li></ol></section>
+  <p class="sub" style="margin-top:16px">Want it all in a spreadsheet? <a href="progress-update.xlsx" download>Download the Excel version</a>.</p>`}
+
+/* ---- wiring ---- */
+document.title=D.project+" progress update";
+$("#codes").innerHTML=D.codes.map(([c,n])=>`<option value="${esc(c)}">${esc(n)}</option>`).join("");
+document.addEventListener("click",e=>{
+  if(e.target.id==="shade")return shut();
+  const tr=e.target.closest("tr[data-act]");if(tr)return panel(tr.dataset.act);
+  const t=e.target.closest("button");if(!t)return;const d=t.dataset,w=()=>W.q[cur]??={};
+  if("x"in d)return shut();if("save"in d)return save();if(d.v)return go(d.v);
+  if(d.q2){shown=null;document.body.classList.remove("on");cur=d.q2;return go("ask")}
+  if(d.fil){fil=d.fil;area=find="";return go("acts")}if(d.area!=null){fil="all";find="";area=d.area;return go("acts")}
+  if(d.f2){fil=d.f2;lim=60;return draw()}if("more"in d){lim+=200;$("#rows").innerHTML=rows();return}
+  if(d.cur){cur=d.cur;return redo()}if(d.step)return step(+d.step);
+  if(d.set){w()[d.set]=1;return touched()}
+  if(d.pick){const x=w();x.a_id=x.a_id===d.pick?"":d.pick;delete x.a_none;return touched()}
+  if(d.mode==="none"){W.q[cur]=w().a_none?{}:{a_none:"x"};return touched()}
+  if(d.mode){const x=w();delete x.a_none;x.mode=x.mode===d.mode?"":d.mode;for(const f of x.mode==="done"?["a_pct","a_days"]:["a_finish"])delete x[f];return touched()}});
+document.addEventListener("input",e=>{if(e.target.id==="find"){find=e.target.value;lim=60;$("#rows").innerHTML=rows()}});
+document.addEventListener("change",e=>{
+  const t=e.target;if(t.id==="lv"){level=+t.value;area="";return draw()}if(t.id==="ar"){area=t.value;lim=60;$("#rows").innerHTML=rows();return}
+  if(t.dataset.h!=null){const k=t.dataset.h;if(t.value==="")delete W.h[k];else W.h[k]=t.value;saved=false;keep();t.closest(".res").querySelector(".err").textContent=W.h[k]!=null?hourBad(H[k],t.value)||"":"";return}
+  if(!t.dataset.f)return;(W.q[cur]??={})[t.dataset.f]=t.value;
+  setTimeout(()=>{const f=document.activeElement?.dataset?.f;touched();if(f)$(`#q [data-f="${f}"]`)?.focus()})});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")shut();if(e.key==="Enter"&&e.target.matches?.("tr[data-act]"))panel(e.target.dataset.act)});
+/* an earlier answer that still left a question open is shown again, filled in */
+for(const q of D.questions){const c=D.carried.questions[q.key];if(c&&!W.q[q.key])W.q[q.key]={...c,mode:c.a_finish?"done":c.a_days||c.a_pct||c.a_start?"open":"",again:1}}
+draw();
+</script>
+</body>
+</html>
