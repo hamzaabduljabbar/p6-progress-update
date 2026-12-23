@@ -701,6 +701,7 @@ def write(out, sch, dd, applied, exc, qs, matches, headers, units="day", hrs=())
 
 
 def main():
+    sys.stdout.reconfigure(errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--xer", required=True)
     ap.add_argument("--data-date", required=True)

@@ -50,7 +50,7 @@ Dates like 04/05/2013 are read day-first unless the file proves otherwise, or yo
   60% done does not mean 40% of the time is left.
 
 ## Test
-Only `tests/example.py` runs out of the box. The others need real project files that aren't included.
+`tests/example.py` and `tests/claims_check.py` run out of the box. The others need real project files that aren't included.
 
 `tests/corpus.py` takes every pair of consecutive real updates in the DSLIB project library (Ghent University,
 real tracked progress), writes messy reports from the later update with known planted errors, runs the tool on the
@@ -82,6 +82,10 @@ mention the work. "Essentially complete", "started in July" and "continuing" bec
   file: an actual start after the data date, and a finish date changed after the fact.
 - Bridgeport Harbor 5 monthly narrative reports, June and July 2017 (`tests/connecticut.py`; the schedule is handmade, theirs isn't public):
   caught the warning fabric going from 90% to 85%.
+
+- St Mary's College roof replacement, contractor's report, October 2023 (`tests/stmarys.py`, handmade schedule): 10 finished items matched to the
+  right roof; none imported without asking, because the report gives no finish dates. Its "next period" page describes planned work in finished
+  words; claiming it as done is refused (`tests/claims_check.py`).
 
 ## Questions and answers
 The Questions sheet is ranked by how many working days the project finish could slip if a question is left unanswered: the

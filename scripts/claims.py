@@ -6,19 +6,20 @@ claims.csv columns: ref, quote, work, area, id, kind, start, finish, pct, days_l
   kind = done | started | progress | planned | unclear.   Dates YYYY-MM-DD. Leave a value empty unless the quote states it.
 
 A claim is refused if its quote isn't in the report word for word, or if a number or date isn't in the quote. Wording that isn't a
-status ("essentially complete", "in June") is passed on as a question. Lines that sound like progress but have no claim are listed.
+status ("essentially complete", "in June") is passed on as a question. Work listed under a "next period" heading can't be claimed as done. Lines that sound like progress but have no claim are listed.
 """
 import csv
 import os
 import re
 import sys
+from collections import Counter
 from datetime import datetime
 
 COLS = ["ref", "quote", "work", "area", "id", "kind", "start", "finish", "pct", "days_left"]
 OUT = ["Activity ID", "Area", "Work item", "Progress", "Started", "Completed", "Remaining days", "Unclear", "Quote", "Ref"]
 KINDS = ("done", "started", "progress", "planned", "unclear")
 VAGUE = r"\b(essentially|substantially|nearly|almost|mostly|virtually|largely|practically|generally)\b"
-FUTURE = r"\b(will|to be|shall|scheduled|planned|expected|anticipated|target(?:ed)?|tentatively|upcoming|next (?:week|month)|not yet|should|before)\b"
+FUTURE = r"\b(will|to (?:be|commence|start|begin)|shall|scheduled|planned|expected|anticipated|target(?:ed)?|tentatively|upcoming|next (?:week|month)|not yet|should|before)\b"
 DONE = r"\b(complete[ds]?|completion|completing|finished|done|installed|placed|poured|set|erected|delivered|approved|received|removed|closed|filed|submitted|issued|signed|awarded|tested|energi[sz]ed|backfilled|excavated|paved|demolished)\b"
 BEGUN = r"\b(commenc\w*|start\w*|began|begun|initiat\w*|mobili[sz]\w*|underway|in progress|continu\w*|ongoing|progress\w*)\b"
 LOOKS = re.compile(r"\d+(?:\.\d+)?\s*(?:%|percent)|\b(?:has|have|had) been\b.{0,40}" + DONE + r"|\b(?:is|are|was|were)\b(?: \w+){0,3} " + DONE
@@ -65,11 +66,60 @@ def has_date(q, d):
     return bool(re.search(rf"\b(?:0?{d.month}[/.-]{day}|{day}[/.-]0?{d.month})[/.-](?:{d.year}|{d.year % 100:02d})\b", q))
 
 
-def where(lines, q, page, used):
+NEXT = re.compile(r"\b(next|following|coming) (?:reporting )?(?:period|weeks?|months?|day)\b|\blook[- ]?ahead\b|\b(?:planned|upcoming|anticipated|forecast|scheduled|future|proposed) (?:work|works|activit\w+|progress|tasks)\b"
+                  r"|\b(?:work|works|activit\w+|tasks) (?:planned|scheduled|anticipated|upcoming)\b", re.I)
+NOW = re.compile(r"\b(?:current|this|past|previous|last|reporting) (?:progress|period|weeks?|months?|status)\b|\b(?:work|works|activit\w+|progress|tasks) (?:completed|performed|to date|achieved|this|done|in progress)\b|\bcompleted (?:work|works|activit\w+)\b", re.I)
+BULLET = re.compile(r"^\s*(?:[\u2022\u25aa\u25cf\u27a2\u2713\u2714\u25ba\uf0b7\uf0a7\uf0d8*>-]|o\s)\s*")
+
+
+def shape(t):
+    """'Roof 1' and 'Roof 5' have the same shape: headings of one kind."""
+    return re.sub(r"\d+\w?\b|\b[a-z]$", "#", flat(t).rstrip(":"))
+
+
+def sections(lines):
+    """For every line: the 'next period' heading it sits under, or ''. Runs on until a heading about this period or a new numbered or
+    capitals heading. Running page headers don't end it. Going on too long only costs a question; stopping early could import planned work."""
+    pages = {}
+    for p, _, _, t in lines:
+        pages.setdefault(flat(t), set()).add(p)
+    out, head = [], ""
+    for p, _, _, t in lines:
+        short = len(t) <= 90 and len(t.split()) <= 12 and not BULLET.match(t) and not re.search(r"[.,;]$", t.strip())
+        running = len(pages[flat(t)]) > 2
+        if short and not running:
+            major = re.match(r"\d+(?:\.\d+)*\.?\s+[A-Z]", t) or (t.upper() == t and len(re.findall(r"[A-Z]", t)) > 5)
+            if NEXT.search(t):
+                head = t.strip()
+            elif NOW.search(t) or major:
+                head = ""
+        out.append(head)
+    return out
+
+
+def place(lines, q, page, line=None):
+    """Index of the line the quote starts on: the occurrence nearest the claim's own line reference."""
+    idx = [k for k, x in enumerate(lines) if page in (None, x[0])]
+    text = lambda j, n: flat(" ".join(lines[k][3] for k in idx[j:j + n]))  # noqa: E731
+    hits = [j for j in range(len(idx)) if text(j, 25).count(q) > text(j + 1, 24).count(q)]
+    if not hits:
+        return idx[0] if idx else 0, 0
+    best = min(hits, key=lambda j: abs(lines[idx[j]][1] - line)) if line else hits[-1]
+    return idx[best], len(hits)
+
+
+def heading(lines, at, area):
+    """The nearest heading above the quote of the same kind as the claimed area ('Roof 5' when the claim says 'Roof 1'), or None if there's none."""
+    a = flat(area).rstrip(":")
+    if not a or not any(flat(x[3]).rstrip(":") == a for x in lines):
+        return None
+    k = shape(area)
+    return next((lines[j][3].strip().rstrip(":") for j in range(at, -1, -1) if shape(lines[j][3]) == k), "")
+
+
+def where(lines, at, used):
     """'p2 l14' of the line the quote starts on, unique per claim so each one gets its own question."""
-    cand = [(p, i, t) for p, i, _, t in lines if page in (None, p)]
-    at = max((k for k in range(len(cand)) if q in flat(" ".join(t for _, _, t in cand[k:k + 25]))), default=0)
-    ref = f"p{cand[at][0]} l{cand[at][1]}"
+    ref = f"p{lines[at][0]} l{lines[at][1]}"
     used[ref] = used.get(ref, 0) + 1
     return ref if used[ref] == 1 else f"{ref} #{used[ref]}"
 
@@ -82,6 +132,8 @@ def check(text_path, claims_path):
     with open(claims_path, encoding="utf-8-sig", newline="") as fh:
         claims = list(csv.DictReader(fh))
     bad, rows, planned, quotes, used = [], [], 0, [], {}
+    future, taken = sections(lines), set()
+    often = Counter(flat(BULLET.sub("", x[3])) for x in lines)
     for n, c in enumerate(claims, 2):
         c = {k: (c.get(k) or "").strip() for k in COLS}
         q = flat(c["quote"])
@@ -110,7 +162,20 @@ def check(text_path, claims_path):
         if c["pct"] and len(re.findall(PCT, q)) > 1:
             fail("the quote has more than one %, so it can't show which belongs to this work. Quote only this work's part")
             continue
+        line = re.search(r"\bl(\d+)", c["ref"])
+        at, times = place(lines, q, int(page.group(1)) if page else None, int(line.group(1)) if line else None)
+        if times > 1 and not line:
+            fail(f"the quote is on that page {times} times. Give the line too, like 'p2 l14'")
+            continue
+        if future[at] and c["kind"] in ("done", "started", "progress"):
+            fail(f"it's under '{future[at]}', so it's planned work. Use kind planned")
+            continue
+        under = heading(lines, at, c["area"])
+        if under is not None and flat(under) != flat(c["area"]).rstrip(":") and flat(c["area"]).rstrip(":") not in q:
+            fail(f"the area is '{c['area']}', but the quote is under '{under or 'no such heading'}'")
+            continue
         quotes.append(q)
+        taken.add(at)
         if c["kind"] == "planned":
             planned += 1
             continue
@@ -162,7 +227,9 @@ def check(text_path, claims_path):
                 if page and int(page.group(1)) in ocr:
                     why.append("read from a scan, please confirm")
                 rows.append([c["id"], c["area"], c["work"], vals.get("pct", ""), vals.get("start", ""), vals.get("finish", ""), vals.get("days_left", ""),
-                             "; ".join(why), c["quote"], where(lines, q, int(page.group(1)) if page else None, used)])
+                             "; ".join(why), c["quote"], where(lines, at, used)])
+                if future[at]:
+                    rows[-1][7] += f"; it's under '{future[at]}'"
     # sentences that sound like progress and that no claim quotes
     missed, seen = [], {}
     for p in whole:
@@ -172,10 +239,18 @@ def check(text_path, claims_path):
         for s in re.split(r"(?<=[.;:])\s+", whole[p]):
             if LOOKS.search(s) and len(s) > 25 and seen.get(s, 0) < 3 and not re.search(FUTURE, s) and not any(q in s or s in q or len(set(q.split()) & set(s.split())) > 0.6 * len(set(s.split())) for q in quotes):
                 missed.append(f"p{p}: {s[:150]}")
+    # bullets such as "New insulation installed" have no verb for LOOKS to find
+    for k, ((p, i, _, t), nxt) in enumerate(zip(lines, future)):
+        s = flat(BULLET.sub("", t))
+        if BULLET.match(t) and not nxt and len(s) > 12 and re.search(DONE, s) and not re.search(FUTURE, s) and k not in taken \
+                and (often[s] > 1 or not any(q in s or s in q for q in quotes)) \
+                and not any(s in m for m in missed):
+            missed.append(f"p{p} l{i}: {s[:150]}")
     return rows, bad, planned, missed
 
 
 def main():
+    sys.stdout.reconfigure(errors="replace")  # a Windows console can't print every character a report holds
     text, claims = sys.argv[1:3]
     rows, bad, planned, missed = check(text, claims)
     print(f"{len(rows)} claims pass ({sum(bool(r[7]) for r in rows)} as questions), {planned} planned work ignored, {len(bad)} refused")

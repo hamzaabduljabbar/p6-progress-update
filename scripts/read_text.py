@@ -15,6 +15,41 @@ def tesseract():
     return shutil.which("tesseract") or next((p for p in (r"C:\Program Files\Tesseract-OCR\tesseract.exe",) if os.path.exists(p)), None)
 
 
+def page_lines(page):
+    """Text lines in reading order. In a drawn table, a row whose cells run over several lines is read cell by cell: read straight across,
+    the contractor's name in the left column ends up in the middle of the work described on the right."""
+    page = page.dedupe_chars()  # fake bold strikes every letter twice
+    rows, last = [], 0.0
+    for t in sorted(page.find_tables(), key=lambda t: t.bbox[1]):
+        for r in t.rows:
+            cells = [c for c in r.cells if c]
+            if len(cells) > 1 and r.bbox[1] >= last - 1:
+                rows.append((r.bbox, cells))
+                last = r.bbox[3]
+    if not rows:
+        return (page.extract_text() or "").splitlines()
+    out, top = [], page.bbox[1]
+
+    def between(a, b):
+        if b - a > 1:
+            out.extend((page.filter(lambda o: o["object_type"] == "char" and a <= (o["top"] + o["bottom"]) / 2 < b).extract_text() or "").splitlines())
+
+    for box, cells in rows:
+        between(top, box[1])
+        mid = lambda o, c: c[0] <= (o["x0"] + o["x1"]) / 2 < c[2] and c[1] <= (o["top"] + o["bottom"]) / 2 < c[3]  # noqa: E731
+        inrow = page.filter(lambda o: o["object_type"] == "char" and box[1] <= (o["top"] + o["bottom"]) / 2 < box[3])
+        got = [(inrow.filter(lambda o, c=c: mid(o, c)).extract_text() or "").splitlines() for c in cells]
+        # letters outside every cell must not disappear: read such a row straight across
+        if sum(any(mid(o, c) for c in cells) for o in inrow.chars) < len(inrow.chars) or max(map(len, got)) < 2:
+            between(box[1], box[3])
+        else:
+            for g in got:
+                out.extend(g)
+        top = max(top, box[3])
+    between(top, page.bbox[3] + 1)
+    return out
+
+
 def pages(path):
     """-> [(page number, 'text' | 'ocr' | 'unread', [lines])]"""
     ext = os.path.splitext(path)[1].lower()
@@ -29,9 +64,9 @@ def pages(path):
     out, exe = [], tesseract()
     with pdfplumber.open(path) as pdf:
         for n, p in enumerate(pdf.pages, 1):
-            text = p.extract_text(layout=False) or ""
-            if len(text.strip()) > 40:
-                out.append((n, "text", text.splitlines()))
+            text = page_lines(p)
+            if len("".join(text).strip()) > 40:
+                out.append((n, "text", text))
             elif exe and p.images:
                 with tempfile.TemporaryDirectory() as t:
                     f = os.path.join(t, "p.png")

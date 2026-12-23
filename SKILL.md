@@ -37,6 +37,9 @@ Read `job/report.txt` fully and write `job/report-claims.csv`, one row per state
 - `ref` is the line tag, e.g. `p2 l14`. `quote` is copied word for word. Dates are YYYY-MM-DD.
 - `kind`: `done`, `started`, `progress`, `planned` (future work) or `unclear`.
 - Fill a value only if the quote states it. "Essentially complete", "started in July" and "continuing" are `unclear`.
+- Check which heading a line is under. Reports often list next month's work in finished-sounding words ("Insulation installed" under
+  "Progress in the next period"). That is `planned`.
+- `area` is the heading the line sits under when the report has one ("Roof 1", "Villa B"). The same sentence can appear under several.
 - `example/site-report-claims.csv` shows the format.
 
 ```
